@@ -2,7 +2,8 @@
 // its page: 基 = English rulebook (Capstone 2020), 扩 = Lost Fleet rulebook (Feuerland 2024, German).
 // Each step: [title, text, page, pic?] — pic: an image in img/teach/ cropped from the rulebook.
 
-export function setupSteps(n, lf) {
+// extra: steps for the chosen factions' special setup, [title, text, page].
+export function setupSteps(n, lf, extra = []) {
   const two = n === 2;
   const map = !lf ? [
     ['拼星图', n >= 3
@@ -55,6 +56,7 @@ export function setupSteps(n, lf) {
     { t: '星图', steps: map },
     { t: '研究板', steps: research },
     { t: '计分板与公共区', steps: scoring },
-    { t: '每位玩家', steps: players }
+    { t: '每位玩家', steps: players },
+    { t: '本桌种族的特别准备', steps: extra.length ? extra : [['选好种族后这里会列出来', '在「房间设置」里给每个座位选好种族，有特殊配件或特殊放置的种族会列在这里（比如利爪族的智慧石、蜂人的空间站）。', '基 p6']] }
   ].map(g => ({ ...g, steps: g.steps.filter(Boolean) }));
 }

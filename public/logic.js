@@ -17,8 +17,8 @@ export const FACTIONS = {
   geodens: { zh: '晶矿星人', en: 'Geodens', p: 'volcanic' }, baltaks: { zh: '炽炎族', en: "Bal T'aks", p: 'volcanic' },
   firaks: { zh: '章鱼人', en: 'Firaks', p: 'titanium' }, bescods: { zh: '疯狂机器', en: 'Bescods', p: 'titanium' },
   itars: { zh: '伊塔星人', en: 'Itars', p: 'ice' }, nevlas: { zh: '超星人', en: 'Nevlas', p: 'ice' },
-  moweyds: { zh: '莫维兹星人', en: 'Moweyds', p: 'proto' }, giants: { zh: '太空巨人', en: 'Space Giants', p: 'proto' },
-  darkanians: { zh: '暗黑星人', en: 'Darkanians', p: 'asteroid' }, tinkeroids: { zh: '焊修智械', en: 'Tinkeroids', p: 'asteroid' }
+  moweyds: { zh: '莫维兹星人', en: 'Moweyds', p: 'proto', lfOnly: true }, giants: { zh: '太空巨人', en: 'Space Giants', p: 'proto', lfOnly: true },
+  darkanians: { zh: '暗黑星人', en: 'Darkanians', p: 'asteroid', lfOnly: true }, tinkeroids: { zh: '焊修智械', en: 'Tinkeroids', p: 'asteroid', lfOnly: true }
 };
 export const factionsOf = p => Object.keys(FACTIONS).filter(k => FACTIONS[k].p === p);
 

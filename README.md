@@ -33,15 +33,37 @@
 <img src="docs/screenshots/teach_note.jpg" width="260" alt="术语注释">
 </p>
 
-### 开局：人数、扩展、颜色和种族，摆放清单
+### 开局：房间设置 → 开局指南
 
 2–4 人局。选是否带《失落的舰队》、是否用可变行动顺序（规则书第 19 页的进阶规则）。每人填名字、选颜色（就是种族版图的颜色，带扩展 9 种），再选这块版图的哪个种族（可以先不选），按顺时针排好座位；起始玩家可以手动指定，或跳到总入口用手指轮盘、抽签定。点选桌上抽到的两块终局计分板块（开局后也能在计分页改）。
 
-「开局摆放清单」按这桌的人数和是否带扩展列出每一步：拼星图（扩展三种错位拼法、交叉空间和外圈星区的限制，附规则书原图）、研究板、联邦标记、计分板、助推板张数、失落舰队飞船、探索版图和各种族开局调整、初始建筑的放置顺序、2 人局中立玩家。每条标规则书页码，可以逐条打勾（只记在这台手机上）。
+建房后的准备页分两步：「① 房间设置」和「② 开局指南」。每个座位有「种族介绍」，弹出这块版图两个种族的能力、打法建议和强度。
+
+「② 开局指南」按这桌的人数和是否带扩展列出每一步：拼星图（扩展三种错位拼法、交叉空间和外圈星区的限制，附规则书原图）、研究板、联邦标记、计分板、助推板张数、失落舰队飞船、探索版图和各种族开局调整、初始建筑的放置顺序、2 人局中立玩家。每条标规则书页码，可以逐条打勾（只记在这台手机上），标签上显示做了几步。最后一组「本桌种族的特别准备」按这桌选的种族列出要多准备的东西（利爪族的智慧石、蜂人的空间站、异空族的第 3 个矿场、莫维兹星人的穿梭机等）。
 
 <p>
 <img src="docs/screenshots/setup.jpg" width="260" alt="开局设置">
 <img src="docs/screenshots/steps.jpg" width="260" alt="摆放清单">
+</p>
+
+### 种族图鉴：能力、打法建议、强度
+
+首页「种族图鉴」（`/factions`）列出 18 个种族（只玩基础时 14 个），可按颜色或按强度排序，`/factions#ivits` 这样的链接直接打开某一个。每个种族写了：
+
+- **种族能力和星际要塞**：依据官方规则书，用自己的话写；带扩展时加上扩展里的变化（比如利爪族派穿梭机还要交智慧石）和开局要多准备的东西。
+- **打法建议**：基础 14 族整理自麦象桌游网 2018 年的全种族攻略；带扩展的心得整理自日本玩家「失落舰队 80 局记录」、鉄魚的莫维兹星人解说和两个 BGG 讨论。每条都注明来源，标「扩展」的是带扩展时的经验。
+- **强度指数**：`tools/faction_stats.py` 从 [boardgamers.space](https://boardgamers.space) 的公开对局接口拉已完成对局统计。只算打满 6 轮、没人掉线或退出、用标准种族、没有竞拍的 2–4 人局，基础版 5835 局（2023-04 至 2026-12）。指数 = 胜率 ÷ 平均胜率 × 100，100 是平均；按 125 / 105 / 95 / 80 分成强、偏强、中等、偏弱、弱，同时列各人数的胜率和平均分。带扩展的对局只有 166 局（该站 2026-09 才上线扩展），每个种族都不到 40 局，所以带扩展时先显示基础版的指数并标「基础」，4 个扩展种族标「样本不足」，另附日本玩家 80 局的上 / 中 / 下三档作参考。页面也写明：在线对局老手更常选强种族，强弱差距会被拉大。
+
+更新数据：
+
+```bash
+python3 tools/faction_stats.py fetch /tmp/bgs_games.jsonl          # 约 1 万局，接口翻到 1 万局左右就停
+python3 tools/faction_stats.py stats /tmp/bgs_games.jsonl public/faction-stats.json
+```
+
+<p>
+<img src="docs/screenshots/factions.jpg" width="260" alt="种族图鉴">
+<img src="docs/screenshots/facsheet.jpg" width="260" alt="种族介绍">
 </p>
 
 ### 对局：6 轮 × 4 阶段
@@ -91,7 +113,9 @@
 |---|---|
 | `public/logic.js` | 规则与状态逻辑（座位、种族、6 轮 × 4 阶段、pass 顺序、终局计分、中立玩家、成就），页面和服务端共用，服务端权威校验 |
 | `public/phases.js` | 每个阶段的提示文字 |
-| `public/setup.js` | 开局摆放清单（人数 × 是否带扩展） |
+| `public/setup.js` | 开局指南（人数 × 是否带扩展 + 本桌种族） |
+| `public/factions.js`、`factions-view.js`、`factions-page.js` | 种族图鉴：能力、打法建议（带来源）、强度卡片 |
+| `public/faction-stats.json` | 种族强度统计，由 `tools/faction_stats.py` 生成 |
 | `public/app.js` | 房间页面（DOM `morph()` 增量渲染） |
 | `public/teach.js` | 讲规则页的讲稿、注意事项、术语和图标速查 |
 | `public/img/teach/` | 规则书截图（webp），`public/img/planet/` 是星球头像（截自扩展规则书第 5、16 页） |
@@ -117,8 +141,9 @@ wrangler deploy              # 部署
 
 ```bash
 node tests/test_logic.mjs                                                   # 规则逻辑：名次分、平手、计数 0、中立玩家、pass 顺序、撤销
-node tests/test_room.mjs    http://localhost:8971/ ./shots                  # 两台手机：设置、摆放清单、6 轮流程、计分、结算、长图、评价、存档
+node tests/test_room.mjs    http://localhost:8971/ ./shots                  # 两台手机：设置、种族介绍、开局指南、6 轮流程、计分、结算、长图、评价、存档
 node tests/test_teach.mjs   http://localhost:8971/ ./shots                  # 讲规则页：两种模式、每个术语的原图注释、「问」按钮、注意事项、375px（可对线上跑）
+node tests/test_factions.mjs http://localhost:8971/ ./shots                 # 种族图鉴：18 族资料齐全、来源有效、强度标签、排序、两种模式、#种族链接（可对线上跑）
 node tests/test_history.mjs http://localhost:8971/ ./shots                  # 往期对局：存档、搜索、成绩参照、撤销终局删记录
 node tests/test_history.mjs https://gaia.leisurecat.cloud/ ./shots --live  # 线上冒烟：打完一局再撤销，不留记录
 node tests/test_review.mjs  http://localhost:8971/ ./shots                  # 评价卡（总入口接口用 page.route 拦截）

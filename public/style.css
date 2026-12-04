@@ -463,3 +463,55 @@ details.fq p{padding:0 12px 4px 38px;font:500 13.5px/1.75 var(--sans);color:var(
 .tsbox p{margin-top:4px;font:500 14px/1.75 var(--sans)}
 .tsbox .btn{margin-top:14px}
 @media (max-width:360px){.lvr span{width:54px;font-size:11.5px}.tiles{grid-template-columns:1fr}}
+
+/* setup: settings / guide parts, faction sheet */
+.setseg{margin-top:12px}
+.setseg small{font:600 12px var(--num);color:var(--gold2);margin-left:4px}
+.tile.wide{grid-column:span 2}
+.finfo{height:28px;padding:0 10px;border-radius:14px;border:1px solid rgba(242,163,58,.6);background:rgba(242,163,58,.1);color:var(--gold2);font:600 12.5px var(--sans)}
+.sheet.tall{max-height:88vh;overflow:auto}
+.sh-top{display:flex;align-items:center;justify-content:space-between}
+.fhr{border:none;border-top:1px dashed var(--line2);margin:14px 0}
+
+/* faction guide (factions-view.js) */
+.fd{padding:2px 0}
+.fd-h{display:flex;align-items:center;gap:10px}
+.fd-h>div{flex:1;min-width:0}
+.fd-h b{display:block;font:800 17px var(--sans)}
+.fd-h span{font:500 12px var(--sans);color:var(--ink2)}
+.fd h4{margin-top:12px;font:700 12.5px var(--sans);letter-spacing:2px;color:var(--gold2)}
+.fd p{margin-top:4px;font:500 13.5px/1.7 var(--sans)}
+.fd .fnote{font-size:12px;color:var(--ink2)}
+.fd .fnote b{color:var(--gold2)}
+.ftips{margin-top:4px;padding-left:18px}
+.ftips li{margin-top:6px;font:500 13.5px/1.7 var(--sans)}
+.ftips li::marker{color:var(--gold)}
+.ftips em{margin-right:5px;padding:0 5px;border-radius:3px;background:rgba(95,216,255,.18);color:var(--cyan2);font:700 10.5px/17px var(--sans);font-style:normal}
+.ftips small{display:block}
+.fsrc{font:500 11px var(--sans);color:var(--ink3);text-decoration:none}
+.fbadge{flex:none;display:inline-flex;align-items:baseline;gap:3px;padding:3px 8px;border-radius:4px;font:700 13px var(--sans);white-space:nowrap}
+.fbadge small{font:500 10px var(--sans);opacity:.8}
+.fbadge.t1{background:rgba(255,122,107,.2);color:#ffb0a6;border:1px solid rgba(255,122,107,.6)}
+.fbadge.t2{background:rgba(242,163,58,.18);color:var(--gold2);border:1px solid rgba(242,163,58,.55)}
+.fbadge.t3{background:rgba(95,216,255,.12);color:var(--cyan2);border:1px solid var(--line2)}
+.fbadge.t4{background:rgba(143,123,255,.15);color:#c7bcff;border:1px solid rgba(143,123,255,.45)}
+.fbadge.t5{background:rgba(120,130,150,.15);color:var(--ink2);border:1px solid rgba(120,130,150,.5)}
+.fbadge.t0{color:var(--ink3);border:1px dashed var(--ink3);font-weight:500}
+table.fst-t{width:100%;margin-top:6px;border-collapse:collapse;font:500 12.5px var(--sans)}
+table.fst-t th{padding:5px 4px;text-align:left;font:600 11.5px var(--sans);color:var(--ink2);border-bottom:1px solid var(--line2)}
+table.fst-t tbody th{padding-top:9px;color:var(--gold2);border-bottom:none}
+table.fst-t td{padding:4px;border-bottom:1px solid var(--line)}
+table.fst-t td small{color:var(--ink3)}
+table.fst-t tr.few td{color:var(--ink3)}
+.flist{margin-top:10px}
+.fcard summary{display:flex;align-items:center;gap:10px;padding:10px;list-style:none;cursor:pointer}
+.fcard summary::-webkit-details-marker{display:none}
+.fcard .fn{flex:1;min-width:0}
+.fcard .fn b{display:block;font:700 15px var(--sans)}
+.fcard .fn small{font:500 11.5px var(--sans);color:var(--ink2)}
+.fcard[open]{border-color:var(--cyan)}
+.fcard .fd{padding:0 12px 12px}
+.fcard .fd-h{display:none}
+.fmeth{margin-top:12px;padding:10px 12px}
+.fmeth h3{font:700 13.5px var(--sans);color:var(--gold2)}
+.fmeth p{margin-top:6px;font:500 12.5px/1.7 var(--sans);color:var(--ink2)}

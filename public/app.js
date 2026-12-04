@@ -2,6 +2,8 @@ import { PLANETS, LF_PLANETS, PLANET_ZH, COLOR_ZH, FACTIONS, factionsOf, PHASES,
   RESEARCH, RES_MAX, turnOrder, recordsPasses, num, inputs, researchPts, results } from './logic.js';
 import { phaseInfo } from './phases.js';
 import { setupSteps } from './setup.js';
+import { INFO } from './factions.js';
+import { loadStats, detail } from './factions-view.js';
 
 const GAME = 'gaia-project';   // review key on the hub
 const CATS = [
@@ -42,8 +44,9 @@ const store = {
 let code = cleanCode(new URLSearchParams(location.search).get('r'));
 let S = null, noRoom = false, online = false, ws = null, queue = [], retry = 0;
 // ui: things the DOM morph must not wipe. sheet: keypad / research sheet; rn: rename inputs on the results tab;
-// steps: setup checklist open; done: ticked setup steps (this phone); all: every phase's detail; rv: rating form.
-const ui = { tab: store.get('gaia-tab') || 'flow', sheet: null, err: '', busy: false, rooms: null, rn: false, saving: false, posting: false, all: false, rv: null, steps: false, done: {} };
+// sv: setup page part (settings / guide); done: ticked guide steps (this phone); all: every phase's detail; rv: rating form;
+// fs: faction strength data, loaded when a faction sheet first opens.
+const ui = { tab: store.get('gaia-tab') || 'flow', sheet: null, err: '', busy: false, rooms: null, rn: false, saving: false, posting: false, all: false, rv: null, sv: 'set', done: {}, fs: null };
 
 function mine() {
   try { const v = JSON.parse(store.get('gaia-mine')); if (Array.isArray(v)) return v; } catch {}
@@ -171,7 +174,8 @@ function landing() {
     <a class="card teachgo" href="teach"><span class="tg-i">讲</span><span><b>第一次玩？6 分钟讲规则</b>照着念就能开局，不懂的词点一下</span><i>›</i></a>
     <div class="tiles">
       <a class="card tile" href="history"><span class="ti rec">录</span><span><b>往期对局</b>战绩与成绩参照</span></a>
-      <a class="card tile" href="teach#icons"><span class="ti"><img src="img/teach/fedtoken.webp" alt=""></span><span><b>图标速查</b>板块、配件看原图</span></a>
+      <a class="card tile" href="factions"><span class="ti"><img src="img/planet/oxide.png" alt=""></span><span><b>种族图鉴</b>能力、打法、强度</span></a>
+      <a class="card tile wide" href="teach#icons"><span class="ti"><img src="img/teach/fedtoken.webp" alt=""></span><span><b>图标速查</b>板块、配件看规则书原图</span></a>
     </div>
     <h2 class="h">房间<small>${rooms && rooms.length ? `${rooms.length} 个` : ''}</small></h2>
     <div class="list">${roomList}</div>
@@ -186,7 +190,13 @@ function finalPicker(note) {
     <p class="note">${note}${S.n === 2 ? ' 2 人局的中立玩家按板块右下角的数字参与排名，本站已算上。' : ''}</p></div>`;
 }
 
+function guideCount() { let n = 0; for (const g of setupSteps(S.n, S.lf, factionSteps())) n += g.steps.length; return n; }
 function setupView() {
+  const total = guideCount(), done = Object.keys(ui.done).filter(k => k.startsWith(guideKey()) && ui.done[k]).length;
+  const seg = `<div class="seg setseg" data-k="setseg">${[['set', '① 房间设置'], ['guide', `② 开局指南 <small>${done}/${total}</small>`]].map(([k, n]) => `<button class="${ui.sv === k ? 'on' : ''}" data-act="sv" data-v="${k}">${n}</button>`).join('')}</div>`;
+  return seg + (ui.sv === 'guide' ? guideView(total, done) : settingsView());
+}
+function settingsView() {
   const used = S.players.slice(0, S.n).map(p => p.id);
   const colors = PLANETS.filter(c => S.lf || !LF_PLANETS.includes(c));
   return `
@@ -208,6 +218,7 @@ function setupView() {
           <input class="pn" data-pk="name-${i}" data-name="${i}" value="${esc(p.name)}" placeholder="玩家名" maxlength="12" enterkeyhint="done">
           <div class="dots">${colors.map(c => `<button class="dot${c === p.id ? ' on' : ''}" style="--c:var(--p-${c})" data-act="color" data-i="${i}" data-c="${c}" ${c !== p.id && used.includes(c) ? 'disabled' : ''} aria-label="${PLANET_ZH[c]}"></button>`).join('')}</div>
           <div class="facs">${factionsOf(p.id).map(f => `<button class="fac${p.fac === f ? ' on' : ''}" data-act="fac" data-i="${i}" data-f="${p.fac === f ? '' : f}">${FACTIONS[f].zh}</button>`).join('')}
+            <button class="finfo" data-act="facinfo" data-c="${p.id}">种族介绍</button>
             <button class="fst${S.start === p.id ? ' on' : ''}" data-act="first" data-id="${p.id}">${S.start === p.id ? '起始玩家' : '设为起始'}</button></div>
         </div>
         <div class="mv"><button class="ib" data-act="move" data-i="${i}" data-j="${i - 1}" ${i === 0 ? 'disabled' : ''} aria-label="上移">↑</button>
@@ -217,20 +228,26 @@ function setupView() {
     <button class="btn ghost" data-act="order">手指轮盘 / 抽签定起始玩家 ›</button>
     <h2 class="h">终局计分板块<small>桌上抽到哪两块就点哪两块</small></h2>
     ${finalPicker('开局后也可以在「计分」页再选或改。')}
-    <h2 class="h">开局摆放清单<small><button class="tbh" data-act="steps"><span>${ui.steps ? '收起' : '展开'}</span></button></small></h2>
-    ${ui.steps ? stepsView() : `<button class="card stepsgo" data-act="steps"><b>${S.n} 人${S.lf ? ' · 带失落的舰队' : ''}</b>按这桌的人数和扩展列出每一步，带规则书原图和页码 ›</button>`}
-    <button class="btn" data-act="begin">开始游戏</button>`;
+    <button class="btn" data-act="sv" data-v="guide">下一步：照开局指南摆桌子 ›</button>
+    <button class="btn ghost" data-act="begin">已经摆好了，直接开始游戏</button>`;
 }
 
-function stepsView() {
-  const groups = setupSteps(S.n, S.lf);
+// The chosen factions' extra setup, as one more group of the guide.
+const factionSteps = () => S.players.slice(0, S.n).filter(p => p.fac && INFO[p.fac].setup).map(p => [`${FACTIONS[p.fac].zh}`, INFO[p.fac].setup, '基 p20–21' + (FACTIONS[p.fac].lfOnly || S.lf ? '；扩 p7–8、p13' : '')]);
+const guideKey = () => `${S.n}${S.lf ? 'l' : 'b'}-`;
+
+function guideView(total, done) {
+  const groups = setupSteps(S.n, S.lf, factionSteps());
   let i = 0;
-  return `<div class="steps" data-k="steps-${S.n}-${S.lf}">${groups.map(g => `<div class="card sg"><h3>${g.t}</h3>${g.steps.map(([t, x, pg, pic]) => {
-    const key = `${S.n}${S.lf ? 'l' : 'b'}-${i++}`, on = ui.done[key];
+  return `<p class="tlead">${S.n} 人${S.lf ? ' · 带失落的舰队' : ' · 只玩基础'}，共 ${total} 步，从上往下摆。做完一步点左边的方框。</p>
+    <div class="steps" data-k="steps-${S.n}-${S.lf}">${groups.map(g => `<div class="card sg"><h3>${g.t}</h3>${g.steps.map(([t, x, pg, pic]) => {
+    const key = guideKey() + (i++), on = ui.done[key];
     return `<div class="st${on ? ' ok' : ''}"><button class="ck" data-act="tick" data-key="${key}" aria-label="做完了">${on ? '✓' : ''}</button>
       <div><b>${t}</b><p>${x}</p>${pic ? tpic(pic, 'stp') : ''}<small>${pg}</small></div></div>`;
   }).join('')}</div>`).join('')}
-    <p class="legend">页码：「基」是英文规则书（Capstone 2020），「扩」是《失落的舰队》德文规则书（Feuerland 2024）。图片截自这两本官方规则书，版权归 Feuerland Spiele 所有。勾选只记在这台手机上。</p></div>`;
+    <p class="legend">页码：「基」是英文规则书（Capstone 2020），「扩」是《失落的舰队》德文规则书（Feuerland 2024）。图片截自这两本官方规则书，版权归 Feuerland Spiele 所有。勾选只记在这台手机上。</p></div>
+    <button class="btn" data-act="begin">${done >= total ? '摆好了，开始游戏' : '开始游戏'}</button>
+    <button class="btn ghost" data-act="sv" data-v="set">‹ 回到房间设置</button>`;
 }
 
 /* ---------- play ---------- */
@@ -520,6 +537,13 @@ const orderUrl = n => `https://boardgame.leisurecat.cloud/?order=${n}&back=${enc
 /* ---------- sheets: number keypad, research levels ---------- */
 function sheetView() {
   const s = ui.sheet;
+  if (s.fac) {
+    if (!ui.fs) loadStats().then(d => { ui.fs = d; render(); }, () => {});
+    return `<div class="mask" data-act="close"></div><div class="sheet tall">
+      <div class="sh-top"><h3>${PLANET_ZH[s.fac]}色的两个种族</h3><button class="tsx" data-act="close" aria-label="关闭">×</button></div>
+      ${factionsOf(s.fac).map(f => detail(ui.fs, f, S.lf)).join('<hr class="fhr">')}
+      <a class="btn ghost" href="factions" target="_blank" rel="noopener">看全部种族和强度说明 ›</a></div>`;
+  }
   if (s.research) {
     const r = s.r;
     return `<div class="mask" data-act="close"></div><div class="sheet">
@@ -590,7 +614,8 @@ document.addEventListener('click', e => {
     case 'first': send({ t: 'first', id: d.id }); break;
     case 'move': flushAll(); send({ t: 'move', i: +d.i, j: +d.j }); break;
     case 'final': send({ t: 'final', slot: +d.slot, k: S.finals[+d.slot] === d.k ? null : d.k }); break;
-    case 'steps': ui.steps = !ui.steps; render(); break;
+    case 'sv': flushAll(); ui.sv = d.v; render(); window.scrollTo(0, 0); break;
+    case 'facinfo': ui.sheet = { fac: d.c }; render(); break;
     case 'tick': ui.done[d.key] = !ui.done[d.key]; render(); break;
     case 'order': flushAll(); setTimeout(() => { location.href = orderUrl(S.n); }, 150); break;
     case 'begin': flushAll(); send({ t: 'begin' }); break;

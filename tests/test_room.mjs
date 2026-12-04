@@ -42,7 +42,15 @@ eq('A sees the factions', await A.$$eval('.fac.on', f => f.map(x => x.textConten
 eq('B cannot take a used colour', await B.$eval('[data-act="color"][data-i="1"][data-c="proto"]', d => d.disabled), true);
 await A.click('[data-act="final"][data-slot="0"][data-k="asteroids"]'); await A.click('[data-act="final"][data-slot="1"][data-k="satellites"]'); await wait(400);
 eq('B sees both final tiles', await B.$$eval('.fp .chip.on', c => c.map(x => x.textContent)), ['小行星最多扩', '卫星最多']);
-await A.click('.stepsgo'); await wait(300);
+await shot(A, '01_settings', true);
+// faction sheet from a seat
+await A.click('[data-act="facinfo"][data-c="proto"]'); await A.waitForSelector('#sheet .fd');
+await A.waitForFunction(() => document.querySelector('#sheet .fbadge'));
+eq('faction sheet shows both factions of the colour', await A.$$eval('#sheet .fd-h b', b => b.map(x => x.textContent)), ['莫维兹星人', '太空巨人']);
+eq('faction sheet has ability, tips with sources', await A.$eval('#sheet', s => s.querySelectorAll('.ftips li').length >= 2 && s.querySelectorAll('.fsrc').length >= 2 && s.textContent.includes('星际要塞')), true);
+await shot(A, '01_facsheet'); await A.click('#sheet .tsx'); await wait(200);
+await A.click('[data-act="sv"][data-v="guide"]'); await wait(300);
+eq('guide lists the chosen factions\' extra setup', (await A.textContent('.steps')).includes('太空巨人') || (await A.textContent('.steps')).includes('异空族'), true);
 const stepText = await A.textContent('.steps');
 eq('setup steps: 3-player expansion map', [stepText.includes('08 号不用'), stepText.includes('8 块交叉空间'), stepText.includes('随机拿 6 块回合助推板')], [true, true, true]);
 eq('setup step pictures exist', await A.$$eval('.steps img', l => Promise.all(l.map(i => fetch(i.src).then(r => r.ok, () => false)))).then(r => r.every(Boolean) && r.length > 3), true);   // lazy: fetch, not decode
@@ -50,6 +58,8 @@ await A.click('[data-act="tick"]'); await wait(200);
 eq('ticking a step', await A.$$eval('.st.ok', l => l.length), 1);
 await shot(A, '01_setup', true);
 eq('setup has no horizontal scroll', await noHScroll(A), true);
+eq('guide counter', (await A.textContent('.setseg')).includes('1/'), true);
+await A.click('[data-act="sv"][data-v="set"]'); await wait(300);
 await A.click('[data-act="opt"][data-key="lf"]'); await wait(400);
 eq('expansion off: expansion colours and tiles drop', [await B.$$eval('[data-k="seat-0"] .dot', d => d.length), await B.$$eval('.fp .chip.on', c => c.length)], [7, 1]);
 await A.click('[data-act="opt"][data-key="lf"]'); await wait(400);
